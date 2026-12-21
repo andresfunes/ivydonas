@@ -4,9 +4,15 @@ La tienda de [ivydonas.com](https://ivydonas.com/) está en public/ y usa el Wor
 
 ## Producción
 
-Los pedidos se coordinan por WhatsApp. El Worker usa la base D1 ivy-orders-produccion y CARD_MODE=live para pagos con tarjeta. WhatsApp no crea filas en D1. Las actualizaciones son manuales. Un push a GitHub no despliega este Worker.
+Los pedidos se coordinan por WhatsApp. El Worker usa la base D1 ivy-orders-produccion y CARD_MODE=live para pagos con tarjeta. WhatsApp no crea filas en D1. Para configurar Workers Builds en el Worker ivy-donas, conectar solo `andresfunes/ivydonas`, rama de producción `main`, raíz del repositorio y sin despliegues de otras ramas. Usar Node 24 (.node-version).
 
-1. Ejecutar `npm test` y `npx wrangler deploy --dry-run --config wrangler.production.jsonc`.
+- Build command — `npm run check:production` ejecuta las pruebas y simula la publicación. Un error detiene el proceso.
+- Deploy command — `npx wrangler deploy --config wrangler.production.jsonc`. El archivo predeterminado wrangler.jsonc apunta a la tienda de prueba.
+- Revisar el resultado del commit en Workers Builds. Mantener las claves de Mercado Pago en los secretos de ejecución del Worker.
+
+### Publicación manual de respaldo
+
+1. Ejecutar `npm ci` y `npm run check:production`.
 2. Para una publicación autorizada ejecutar `npx wrangler deploy --config wrangler.production.jsonc`.
 3. Comprobar ambas variantes del dominio y la redirección de www. Controlar que la portada de producción se pueda indexar y que la URL workers.dev devuelva noindex.
 
