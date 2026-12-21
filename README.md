@@ -24,7 +24,7 @@ Con Node 24, ejecutar `npm start` para ver http://127.0.0.1:4173 y `npm test` pa
 
 ## Entregas
 
-Las tarifas, mínimos y polígonos se definen en `public/delivery.mjs`. El perímetro es una aproximación del mapa de referencia. Se usa el pin, sin geocodificar el texto ni medir recorridos por calle. Confirmar por WhatsApp que el pin y la dirección coincidan. La zona cercana cuesta $100 y es gratis desde $900, la intermedia $150 desde $1.350 y la extendida $200 desde $1.800. El retiro en Pocitos es gratuito. Los mínimos se aplican al subtotal de las cajas.
+Las tarifas, mínimos y polígonos se definen en `public/delivery.mjs`. El perímetro es una aproximación del mapa de referencia. El navegador consulta calle y número en [IDE Uruguay](https://direcciones.ide.uy/swagger-ui.html) después de 450 ms sin escribir. El apartamento tiene un campo separado y queda fuera de la consulta. Solo las sugerencias con puerta y coordenadas en Montevideo colocan el pin. El cliente puede corregirlo o marcar la ubicación manualmente si falla el servicio. La tarifa se determina por el pin, sin medir recorridos por calle. Confirmar por WhatsApp que el pin y la dirección coincidan. La zona cercana cuesta $100 y es gratis desde $900, la intermedia $150 desde $1.350 y la extendida $200 desde $1.800. El retiro en Pocitos es gratuito. Los mínimos se aplican al subtotal de las cajas.
 
 En bases creadas antes del mapa, aplicar `migrations/0001_delivery.sql` una sola vez antes de publicar. Las bases nuevas usan directamente `schema.sql`. Los pedidos con tarjeta guardan la zona o retiro, el importe de envío y, para envíos, la dirección y el punto [latitud, longitud]. Los pedidos por WhatsApp incluyen el enlace al pin en el mensaje.
 

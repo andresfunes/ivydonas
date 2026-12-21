@@ -79,14 +79,18 @@
 <option value="pickup">Retiro en Pocitos · Gratis</option>
 </select></label>
 <div id="mapPanel" hidden>
-<p class="hint">Tocá el mapa para acercarte y ajustá el pin a tu dirección. Enviamos dentro del borde rojo.</p>
+<label for="address">Calle y número en Montevideo</label>
+<input id="address" name="address" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="matches" aria-describedby="searchHelp" minlength="5" maxlength="120" placeholder="Ej. 18 de Julio 1360" required disabled>
+<div id="matches" role="listbox" aria-label="Direcciones sugeridas" hidden></div>
+<div id="searchStatus" role="status" class="hint"></div>
+<p id="searchHelp" class="hint">Buscamos calle y número en IDE Uruguay. Elegí una sugerencia o marcá la entrega en el mapa. Podés mover el pin.</p>
+<label>Apartamento o unidad (opcional)<input id="unit" autocomplete="address-line2" maxlength="50" disabled></label>
 <div id="map" aria-label="Mapa de entregas de Montevideo"></div>
 <div class="line mapTools"><button type="button" id="overview">Ver cobertura</button><button type="button" id="centerPin">Marcar el centro</button></div>
 <p id="mapError" class="hint" hidden>No se pudo cargar el mapa. Revisá la conexión o consultanos por WhatsApp.</p>
 <div id="legend"></div>
 <p id="coverage" role="status"></p>
 </div>
-<label id="addressRow" hidden>Dirección de entrega<input id="address" name="address" autocomplete="street-address" minlength="5" maxlength="180" placeholder="Calle, número y apartamento" required disabled></label>
 <p id="pinHint" class="hint" hidden>La tarifa se calcula con el pin. Verificá que coincida con la dirección escrita.</p>
 <div class="totals" aria-live="polite">
 <div class="line">Subtotal<span id="subtotal"></span></div>

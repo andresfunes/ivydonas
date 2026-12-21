@@ -1,3 +1,4 @@
+import {lookup} from './public/addresses.mjs'
 import {createHmac} from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -218,4 +219,26 @@ test('delivery migration preserves previous orders and adds nullable fields',()=
   assert.equal(row.amount,450)
   for(const field of ['destination','address','shipping_fee','delivery_point'])assert.equal(row[field],null)
   db.close()
+})
+
+test('IDE receives only the street and door and returns matching Montevideo addresses',async t=>{
+  const result={type:'CALLEyPORTAL',localidad:'MONTEVIDEO',departamento:'MONTEVIDEO',
+    nomVia:'AVENIDA 18 DE JULIO',portalNumber:1360,lat:-34.90569,lng:-56.18617}
+  let url
+  t.mock.method(globalThis,'fetch',async path=>{
+    url=path
+    return Response.json([result,result,{...result,portalNumber:1361},{...result,localidad:'OTRA'},
+      {...result,lng:0,nomVia:'SIN UBICACIÓN'},{...result,type:'CALLE'}])
+  })
+  const response=await lookup('18 de Julio 1360 apto 123')
+  assert.equal(url.hostname,'direcciones.ide.uy')
+  assert.equal(url.searchParams.get('q'),'18 de Julio 1360, Montevideo')
+  assert.deepEqual(response,[{label:'AVENIDA 18 DE JULIO 1360',point:[result.lat,result.lng]}])
+  assert.deepEqual(await lookup('18 de jul'),[{label:result.nomVia}])
+})
+test('IDE failures leave manual checkout available',async t=>{
+  const {send}=fixture(t)
+  t.mock.method(globalThis,'fetch',async()=>{throw Error('offline')})
+  await assert.rejects(lookup('18 de Julio 1360'))
+  assert.equal((await send('order',{...order,destination:'Zona cercana',point:near,address:'Calle 123'})).status,201)
 })

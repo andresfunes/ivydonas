@@ -142,3 +142,11 @@ button:where(:not(#brick *)):disabled{opacity:.58;cursor:default}
 #coverage{font-size:15px;font-weight:bold;margin-top:10px}
 #upgrade{font-size:14px;padding:8px 14px}
 #order button:disabled{opacity:.52;cursor:default}
+#address,#unit{font-size:16px}
+#matches{margin-top:4px;background:white;border:1px solid #ceaab4;border-radius:12px;overflow:hidden}
+#matches [role=option]{cursor:pointer;padding:12px;font-size:15px}
+#matches [role=option]+[role=option]{border-top:1px solid #f1dbe1}
+#matches [role=option]:hover,#matches [aria-selected=true]{background:#ffe4ec;color:var(--berry)}
+#searchStatus:not(:empty){margin-top:8px;color:var(--berry);font-weight:bold}
+#searchHelp{margin:6px 0}
+#unit{margin-bottom:14px}

@@ -1,3 +1,5 @@
+import {lookup} from './addresses.mjs'
+import {addressSearch} from './address.mjs'
 import {createMap} from './map.mjs'
 import {destinations,deliveryQuote,zoneAt} from './delivery.mjs'
 import {active,price,deadline} from './catalog.mjs'
@@ -46,7 +48,8 @@ function updateDelivery(){
   const shipping=destination.value==='delivery'
   $('mapPanel').hidden=!shipping
   $('coverage').textContent=zone?zone.name:point?'Fuera de cobertura. Marcá otra dirección o elegí retiro en Pocitos.':'Marcá la entrega para calcular el envío.'
-  $('pinHint').hidden=$('addressRow').hidden=$('address').disabled=!shipping || !zone
+  $('pinHint').hidden=!shipping || !zone
+  $('address').disabled=$('unit').disabled=!shipping
   $('subtotal').textContent=money(quantity*price)
   $('fee').textContent=!delivery?'Por definir':delivery.pickup?'Retiro sin costo':delivery.fee?money(delivery.fee):'Gratis'
   $('total').textContent=delivery?money(delivery.total):'—'
@@ -61,14 +64,30 @@ function updateDelivery(){
   const alt=form.querySelector('.plain')
   if(alt)alt.disabled=!delivery
 }
+let pinnedAddress=''
+const closeSearch=addressSearch({
+  search:lookup,
+  locate:coords=>map?.locate(coords),
+  reset(){
+    if(!point || !pinnedAddress)return
+    point=null
+    map?.clear()
+    updateDelivery()
+  }
+})
 destination.onchange=()=>{
+  closeSearch()
   updateDelivery()
   if(destination.value!=='delivery')return
   if(!window.L){$('mapError').hidden=false;return}
-  map??=createMap(value=>{point=value;updateDelivery()})
+  map??=createMap(value=>{
+    closeSearch()
+    pinnedAddress=$('address').value.trim()
+    point=value
+    updateDelivery()
+  })
   map.invalidateSize()
 }
-$('address').oninput=()=> $('address').setCustomValidity($('address').value.trim().length<5?'Ingresá la calle y el número.':'')
 function summary(data){
   const {subtotal,fee,total,pickup}=deliveryQuote(data.quantity,data.destination,data.point)
   const method=pickup?data.destination+' sin costo':'Envío a '+data.destination+' · '+(fee?money(fee):'Gratis')+'\n'+data.address.trim()
@@ -122,6 +141,7 @@ api('config').then(config=>{
 }).catch(()=>{})
 function details(){
   const fields=Object.fromEntries(new FormData(form))
+  if(fields.address && $('unit').value.trim())fields.address+=', '+$('unit').value.trim()
   return {...fields,destination:currentZone()?.name,point:destination.value==='delivery'?point:null,phone:fields.phone.replaceAll(' ',''),quantity}
 }
 function whatsapp(){

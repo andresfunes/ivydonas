@@ -3,7 +3,7 @@ import {coverage,destinations} from './delivery.mjs'
 export function createMap(select){
   const L=window.L
   const map=L.map('map',{minZoom:11,maxZoom:19,scrollWheelZoom:false,attributionControl:false,
-    maxBounds:[[ -34.99,-56.30],[-34.80,-56.01]]})
+    maxBounds:[[-35,-56.5],[-34.70,-55.90]]})
   L.control.attribution({prefix:false}).addTo(map)
   const bounds=L.latLngBounds(coverage)
   map.fitBounds(bounds,{padding:[4,4]})
@@ -34,5 +34,12 @@ export function createMap(select){
   })
   document.getElementById('centerPin').onclick=()=>mark(map.getCenter())
   document.getElementById('overview').onclick=()=>map.fitBounds(bounds,{padding:[4,4]})
-  return map
+  return {
+    invalidateSize:()=>map.invalidateSize(),
+    locate([lat,lng]){
+      map.setView([lat,lng],17,{animate:false})
+      mark({lat,lng})
+    },
+    clear(){marker?.remove();marker=null}
+  }
 }
