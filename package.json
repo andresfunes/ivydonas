@@ -1,0 +1,1 @@
+{"name":"ivydonas","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node server.mjs","test":"node --test"},"devDependencies":{"wrangler":"^4.176.0"}}

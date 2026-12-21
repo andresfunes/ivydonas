@@ -1,0 +1,9 @@
+{
+  "name": "ivy-donas-prueba",
+  "main": "worker.mjs",
+  "workers_dev": true,
+  "vars": {"PREVIEW":"true"},
+  "compatibility_date": "2026-06-01",
+  "assets": {"directory":"./public","binding":"ASSETS"},
+  "d1_databases": [{"binding":"DB","database_name":"ivy-orders-prueba","database_id":"57a1b7d0-4318-47c4-9f2b-7f18dd309382"}]
+}
