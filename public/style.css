@@ -70,7 +70,7 @@ body:has(dialog[open]){overflow:hidden}
 .plain:is(:hover,:focus-visible),.qty button:hover,#toggle:hover{background:var(--pink);color:var(--wine);transform:none}
 #close svg{stroke-width:3}
 .item{padding:22px 0;border-block:1px solid #ebc9ce;margin:20px 0;font-weight:bold}
-.item img{width:20%;border-radius:14px}
+.item img{width:20%;height:auto;aspect-ratio:1;object-fit:cover;flex:none;border-radius:14px}
 .qty{gap:6px;border:1px solid;border-radius:32px;padding:0 5px}
 .qty button{font-size:21px}
 label:where(:not(#brick *)){display:block;margin-top:16px;font-weight:bold}
