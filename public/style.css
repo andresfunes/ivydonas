@@ -150,3 +150,35 @@ button:where(:not(#brick *)):disabled{opacity:.58;cursor:default}
 #searchStatus:not(:empty){margin-top:8px;color:var(--berry);font-weight:bold}
 #searchHelp{margin:6px 0}
 #unit{margin-bottom:14px}
+#menu h2{margin-bottom:12px}
+.menuIntro{text-align:center;margin:0 auto 34px}
+.eventInfo{display:block;width:fit-content;margin-top:20px}
+.guide main{max-width:1120px;padding-bottom:70px}
+.crumb{padding:22px 0 34px;font-size:15px}
+.crumb a{text-decoration:underline}
+.guideGrid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
+.guideGrid>*{min-width:0}
+.guide h1{font-size:clamp(42px,4.4vw,67px);letter-spacing:-.05em;line-height:1.04;margin:0 0 24px}
+.guide h2{font-size:clamp(32px,3.5vw,48px);line-height:1.05}
+.guide p{margin:16px 0 22px}
+.guidePhoto{width:100%;height:auto;border-radius:28px}
+.guideNote,.mapCard{padding:clamp(20px,4vw,48px);background:#ffe3ea;border-radius:26px}
+.guideNote{margin-top:54px}
+.guideNote p{max-width:74ch}
+.mapCard{padding:16px}
+.mapCard #map{height:clamp(280px,44vh,435px)}
+.mapCard #coverage{margin:0 4px 6px}
+.guide table{border-collapse:collapse;width:100%;text-align:right;font-size:16px}
+.guide caption{text-align:left;color:#72535b;font-size:14px}
+.guide th,.guide td{padding:10px 0;border-bottom:1px solid #55142b30}
+.guide th:first-child{text-align:left}
+@media(max-width:800px){
+.guideGrid{grid-template-columns:1fr;gap:28px}
+.guidePhoto{max-height:340px;object-fit:cover}
+.guide main{padding-bottom:32px}
+.guideNote{margin-top:30px}
+.guide table{font-size:14px}
+.guide header .btn{padding:10px 15px}
+.crumb{padding:16px 0 22px}
+.guide h1{font-size:clamp(36px,10vw,52px)}
+}
