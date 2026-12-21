@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname,resolve} from 'node:path'
 import {stat} from 'node:fs/promises'
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.ttf':'font/ttf','.ico':'image/x-icon'}
+const types={'.js':'text/javascript','.html':'text/html; charset=utf-8','.mjs':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.ttf':'font/ttf','.ico':'image/x-icon'}
 const ASSETS={async fetch(request){
   const path=new URL(request.url).pathname
   const file=resolve('public','.'+(path==='/'?'/index.html':path))

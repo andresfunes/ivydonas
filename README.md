@@ -22,6 +22,12 @@ El registro sigue en DonWeb. La zona usa dell.ns.cloudflare.com y ray.ns.cloudfl
 
 Con Node 24, ejecutar `npm start` para ver http://127.0.0.1:4173 y `npm test` para probar la API con SQLite en memoria y respuestas de pago simuladas. La vista local solo arma mensajes de WhatsApp. No envía mensajes por su cuenta ni registra esas consultas como ventas.
 
+## Entregas
+
+Las tarifas, mínimos y polígonos se definen en `public/delivery.mjs`. El perímetro es una aproximación del mapa de referencia. Se usa el pin, sin geocodificar el texto ni medir recorridos por calle. Confirmar por WhatsApp que el pin y la dirección coincidan. La zona cercana cuesta $100 y es gratis desde $900, la intermedia $150 desde $1.350 y la extendida $200 desde $1.800. El retiro en Pocitos es gratuito. Los mínimos se aplican al subtotal de las cajas.
+
+En bases creadas antes del mapa, aplicar `migrations/0001_delivery.sql` una sola vez antes de publicar. Las bases nuevas usan directamente `schema.sql`. Los pedidos con tarjeta guardan la zona o retiro, el importe de envío y, para envíos, la dirección y el punto [latitud, longitud]. Los pedidos por WhatsApp incluyen el enlace al pin en el mensaje.
+
 ## Catálogo
 
 La [publicación de Navidad](https://www.instagram.com/p/Df701Sivx14/) ofrece 12 mini donas por $450 UYU hasta el 23/12 de 2026 inclusive en Uruguay. La fecha y precio están en public/catalog.mjs. Actualizar también las etiquetas, descripción de pago y textos de la tienda para cada campaña. Al vencer, solo quedan consultas. Se usó un máximo provisional de 12 cajas por pedido. No hay control de cupos de producción. Confirmar disponibilidad, entrega, política de cancelaciones, privacidad y fotos antes del lanzamiento. Las imágenes de portada y Navidad son ilustraciones generadas, las otras provienen del sitio anterior.

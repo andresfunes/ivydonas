@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import worker from './worker.mjs'
+import {deliveryQuote} from './public/delivery.mjs'
 import {deadline} from './public/catalog.mjs'
 
 function fixture(t){
@@ -20,7 +21,7 @@ function fixture(t){
   }),env)
   return {send,db}
 }
-const order={quantity:2,amount:1,buyer:'Test',phone:'098123456'}
+const order={destination:'Retiro en Pocitos',quantity:2,amount:1,buyer:'Test',phone:'098123456'}
 const card={type:'credit_card',token:'testtoken',payment_method_id:'visa',payer:{email:'test@example.org'}}
 test('totals, limits, expiry, disabled checkout',async t=>{
   const {send}=fixture(t)
@@ -166,4 +167,55 @@ test('signed production check verifies only the seller while checkout stays off'
   assert.equal((await call(different)).status,400)
   assert.equal(reads,2)
   assert.equal((await worker.fetch(new Request('https://ivydonas.com/api/pay',{method:'POST'}),env)).status,400)
+})
+
+const near=[-34.91,-56.15], middle=[-34.90,-56.17], far=[-34.90567,-56.21178]
+test('delivery rejects missing, out-of-area or mismatched pins and blank addresses',async t=>{
+  const {send,db}=fixture(t)
+  const data={...order,destination:'Zona cercana',point:near,address:'Calle 123',fee:0}
+  for(const invalid of [{destination:'Fuera'},{destination:null},{point:null},{point:far},
+    {point:[-34.87,-56.14]},{point:['-34.91',-56.15]},{address:''},{address:'     '}]){
+    assert.equal((await send('order',{...data,...invalid})).status,400)
+  }
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM orders').get().count,0)
+})
+test('shipping thresholds apply to the product subtotal only',async t=>{
+  const {send,db}=fixture(t)
+  for(const [destination,point,minimum,rate] of [
+    ['Zona cercana',near,2,100],['Zona intermedia',middle,3,150],['Zona extendida',far,4,200]
+  ]){
+    for(const quantity of [minimum-1,minimum,minimum+1]){
+      const fee=quantity<minimum?rate:0
+      assert.equal(deliveryQuote(quantity,destination,point).remaining,fee?450:0)
+      const {amount,id}=await (await send('order',{...order,destination,quantity,point,address:'Calle 123',fee:0})).json()
+      assert.equal(amount,quantity*450+fee)
+      const row=db.prepare('SELECT * FROM orders WHERE id=?').get(id)
+      assert.equal(row.shipping_fee,fee)
+      assert.equal(row.address,'Calle 123')
+      assert.equal(row.destination,destination)
+      assert.deepEqual(JSON.parse(row.delivery_point),point)
+    }
+  }
+})
+test('card payments include the server-calculated delivery fee',async t=>{
+  const {send}=fixture(t)
+  const {id}=await (await send('order',{...order,destination:'Zona intermedia',point:middle,address:'Calle 123'})).json()
+  let payload
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    payload=JSON.parse(init.body)
+    return Response.json({id:'ORD456',external_reference:id,total_amount:'1050.00',status:'failed'})
+  })
+  await send('pay',{id,card,amount:900})
+  assert.equal(payload.total_amount,'1050.00')
+  assert.equal(payload.transactions.payments[0].amount,'1050.00')
+})
+
+test('delivery migration preserves previous orders and adds nullable fields',()=>{
+  const db=new DatabaseSync(':memory:')
+  db.exec("CREATE TABLE orders (id TEXT PRIMARY KEY, amount INTEGER); INSERT INTO orders VALUES ('old',450)")
+  db.exec(readFileSync('migrations/0001_delivery.sql','utf8'))
+  const row=db.prepare('SELECT * FROM orders').get()
+  assert.equal(row.amount,450)
+  for(const field of ['destination','address','shipping_fee','delivery_point'])assert.equal(row[field],null)
+  db.close()
 })

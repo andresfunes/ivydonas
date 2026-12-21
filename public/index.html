@@ -10,7 +10,9 @@
 <meta name="theme-color" content="#fff9ef">
 <link rel="icon" href="favicon.ico">
 <link rel="preload" href="assets/900.ttf" as="font" crossorigin>
+<link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<script defer src="leaflet/leaflet.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"Ivy Donas","url":"https://ivydonas.com/","telephone":"+59898177739","sameAs":["https://www.instagram.com/ivydonas/"],"address":{"@type":"PostalAddress","addressLocality":"Montevideo","addressCountry":"UY"}}</script>
 <script type="module" src="shop.mjs"></script>
 </head>
@@ -60,7 +62,7 @@
 <a class="btn" href="https://wa.me/59898177739?text=Hola%20Ivy%20Donas%2C%20quiero%20cotizar%20mini%20donas%20para%20un%20evento">Pedir presupuesto ↗</a></div>
 </section>
 <section class="wrap section" id="faq"><h2>Preguntas frecuentes</h2>
-<details><summary>¿Dónde están y cómo recibo el pedido?</summary>Estamos en Pocitos, Montevideo. Coordinamos lugar y horario por WhatsApp. Consultanos antes de pagar si necesitás envío.</details>
+<details><summary>¿Dónde están y cómo recibo el pedido?</summary>Estamos en Pocitos, Montevideo. Coordinamos lugar y horario por WhatsApp. <div id="zones"></div></details>
 <details><summary>¿Cómo sé si hay disponibilidad?</summary>Escribinos al <a class="link" href="https://wa.me/59898177739">098 177 739</a> para confirmar la fecha y la cantidad, especialmente si es para un evento.</details>
 <details><summary>¿Qué hago si tengo una alergia alimentaria?</summary>Consultanos sobre los ingredientes y el contacto con alérgenos antes de hacer el pedido.</details>
 <details><summary>¿Dónde veo más diseños?</summary>Visitá <a class="link" href="https://www.instagram.com/ivydonas/">@ivydonas</a> y mandanos el diseño que te gustó.</details>
@@ -70,11 +72,32 @@
 <div id="empty"><p>Todavía no elegiste una caja.</p><a class="btn" href="#menu" id="browse">Ver donas</a></div>
 <form id="order" hidden>
 <div class="line item"><img src="assets/navidad.jpg" alt=""><div>Docena navideña<br><small>$450 UYU por caja</small></div><div class="qty"><button type="button" id="minus" aria-label="Quitar una caja">−</button><output id="units"></output><button type="button" id="plus" aria-label="Sumar una caja">+</button></div></div>
+<label>¿Cómo recibís tu pedido?
+<select id="destination" name="destination" required>
+<option value="">Elegí una opción</option>
+<option value="delivery">Envío a domicilio</option>
+<option value="pickup">Retiro en Pocitos · Gratis</option>
+</select></label>
+<div id="mapPanel" hidden>
+<p class="hint">Tocá el mapa para acercarte y ajustá el pin a tu dirección. Enviamos dentro del borde rojo.</p>
+<div id="map" aria-label="Mapa de entregas de Montevideo"></div>
+<div class="line mapTools"><button type="button" id="overview">Ver cobertura</button><button type="button" id="centerPin">Marcar el centro</button></div>
+<p id="mapError" class="hint" hidden>No se pudo cargar el mapa. Revisá la conexión o consultanos por WhatsApp.</p>
+<div id="legend"></div>
+<p id="coverage" role="status"></p>
+</div>
+<label id="addressRow" hidden>Dirección de entrega<input id="address" name="address" autocomplete="street-address" minlength="5" maxlength="180" placeholder="Calle, número y apartamento" required disabled></label>
+<p id="pinHint" class="hint" hidden>La tarifa se calcula con el pin. Verificá que coincida con la dirección escrita.</p>
+<div class="totals" aria-live="polite">
+<div class="line">Subtotal<span id="subtotal"></span></div>
+<div class="line">Envío<span id="fee"></span></div>
+<p id="benefit" hidden></p><button type="button" id="upgrade" hidden></button>
 <div class="line"><strong>Total</strong><strong id="total"></strong></div>
+</div>
 <label>Tu nombre<input required name="buyer" autocomplete="name" maxlength="80" pattern=".*\S.*"></label>
 <label>WhatsApp<input required name="phone" type="tel" autocomplete="tel" pattern="[+]?[0-9 ]{8,18}" placeholder="098 123 456"></label>
 <label>Notas para Ivy Donas (opcional)<textarea name="notes" maxlength="300" placeholder="Fecha y horario que preferís"></textarea></label>
-<p class="hint">Coordinamos la entrega por WhatsApp. El total no incluye envíos.</p>
+<p class="hint">Coordinamos la entrega por WhatsApp.</p>
 <button id="submit">Continuar por WhatsApp</button>
 </form>
 <div id="payment" hidden><p id="summary"></p><div id="brick"></div><button class="plain" id="back">Volver al pedido</button></div>

@@ -11,7 +11,7 @@ button:where(:not(#brick *)),.btn,.line,.actions,.bar,.eyebrow,.qty,nav{display:
 button:where(:not(#brick *)),.btn{display:inline-flex;justify-content:center;background:var(--berry);color:white;border:0;border-radius:99px;padding:13px 22px;font-weight:bold;font-size:16px;cursor:pointer;transition:.2s}
 .btn{padding:17px 30px;font-size:18px;gap:24px}
 button:where(:not(#brick *)):hover,.btn:hover{background:var(--wine);transform:translateY(-2px)}
-svg:where(:not(#brick *)){width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+svg:where(:not(#brick *,#map *)){width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 .wrap{width:min(87%,1250px);margin:auto}
 .notice::before,.notice::after{content:"✦"}
 .notice{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,20px);flex-wrap:wrap;background:var(--wine);color:var(--cream);text-align:center;font-size:14px;font-weight:bold;padding:8px 0}
@@ -125,3 +125,20 @@ button:where(:not(#brick *)):disabled{opacity:.58;cursor:default}
 .notice{font-size:13px;flex-direction:column;gap:0}
 .notice::before,.notice::after{display:none}
 }
+#destination{display:block;width:100%;font:400 16px DM,sans-serif;color:var(--wine);background:white;padding:12px;border-radius:12px;border:1px solid #ceaab4;margin-top:5px}
+#coverage{margin:5px 0}
+.totals{background:#fff0ee;border-radius:16px;padding:14px 16px;margin:16px 0;font-size:16px}
+.totals .line:last-child{margin-top:10px;padding-top:10px;border-top:1px solid #ebc9ce}
+#benefit{color:var(--berry);font-size:14px;font-weight:bold;margin:6px 0}
+#summary{white-space:pre-line}
+#map{height:clamp(240px,35vh,350px);border-radius:16px;isolation:isolate;background:#f4e6e1}
+#map .pin:before{content:"";position:absolute;inset:0;background:var(--wine);border-radius:50% 50% 50% 0;box-shadow:0 2px 6px #0005;border:3px solid white;rotate:-45deg}
+#map .pin:after{content:"";position:absolute;inset:9px;background:white;border-radius:50%}
+#map .leaflet-attribution-flag{display:none}
+.mapTools button{font-size:14px;background:transparent;color:var(--berry);padding:10px 0;text-decoration:underline}
+#legend{font-size:14px;display:grid;gap:4px}
+#legend div{display:flex;align-items:center;gap:6px}
+#legend div:before{content:"";border-radius:50%;width:10px;height:10px;background:var(--zone)}
+#coverage{font-size:15px;font-weight:bold;margin-top:10px}
+#upgrade{font-size:14px;padding:8px 14px}
+#order button:disabled{opacity:.52;cursor:default}

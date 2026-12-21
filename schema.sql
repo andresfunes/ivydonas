@@ -7,6 +7,10 @@ CREATE TABLE IF NOT EXISTS orders (
   product TEXT NOT NULL,
   quantity INTEGER NOT NULL,
   amount INTEGER NOT NULL,
+  destination TEXT,
+  address TEXT,
+  shipping_fee INTEGER,
+  delivery_point TEXT,
   status TEXT NOT NULL DEFAULT 'created',
   payment_id TEXT UNIQUE
 );

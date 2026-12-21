@@ -1,3 +1,4 @@
+import { deliveryQuote } from './public/delivery.mjs'
 import { active, quote } from './public/catalog.mjs'
 
 const json = (obj,status=200)=>Response.json(obj,{status,headers:{'cache-control':'no-store'}})
@@ -125,23 +126,30 @@ export default {
     if(Number(request.headers.get('content-length'))>12000)return unavailable()
     const raw=await request.text()
     if(raw.length>12000) return unavailable()
-    const {buyer,phone,notes='',quantity,id,card}=JSON.parse(raw)
+    const {buyer,phone,notes='',quantity,id,card,destination,point,address=''}=JSON.parse(raw)
     if(url.pathname==='/api/order'){
       if(!active() || !Number.isInteger(quantity) || quantity<1 || quantity>12 ||
         typeof buyer!=='string'|| !buyer.trim() || buyer.length>80 ||
         typeof phone!=='string'|| !/^\+?\d{8,15}$/.test(phone) ||
         typeof notes!=='string'||notes.length>300) return unavailable()
-      const amount=quote(quantity)
+      const delivery=deliveryQuote(quantity,destination,point)
+      if(!delivery || typeof address!=='string' || address.length>180 ||
+         (!delivery.pickup && address.trim().length<5))return unavailable()
+      const amount=delivery.total
       const ref=crypto.randomUUID()
-      await env.DB.prepare('INSERT INTO orders (id,buyer,phone,notes,product,quantity,amount) VALUES (?,?,?,?,?,?,?)')
-        .bind(ref,buyer.trim(),phone,notes,'Navidad 2026',quantity,amount).run()
+      await env.DB.prepare('INSERT INTO orders (id,buyer,phone,notes,product,quantity,amount,destination,address,shipping_fee,delivery_point) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(ref,buyer.trim(),phone,notes,'Navidad 2026',quantity,amount,destination,
+          delivery.pickup ? null : address.trim(),delivery.fee,delivery.pickup?null:JSON.stringify(point)).run()
       return json({id:ref,amount},201)
     }
     if(url.pathname!=='/api/pay'||typeof id!=='string') return unavailable()
     const order=await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first()
     if(!order) return unavailable()
     if(order.payment_id) return json({status:order.status})
-    if(!active() || order.amount!==quote(order.quantity) || !card?.token || !card.payer?.email || !card.payment_method_id) return unavailable()
+    if(!active())return unavailable()
+    // Los pedidos anteriores a la migración ya se cotizaron sin envío.
+    const expected=order.destination===null ? quote(order.quantity) : deliveryQuote(order.quantity,order.destination,JSON.parse(order.delivery_point))?.total
+    if(order.amount!==expected || !card?.token || !card.payer?.email || !card.payment_method_id) return unavailable()
     if(!['credit_card','debit_card'].includes(card.type) || typeof card.token!=='string' ||
        typeof card.payer.email!=='string' || typeof card.payment_method_id!=='string' ||
        !Number.isInteger(Number(card.installments??1)) || Number(card.installments??1)<1)return unavailable()

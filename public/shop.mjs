@@ -1,3 +1,5 @@
+import {createMap} from './map.mjs'
+import {destinations,deliveryQuote,zoneAt} from './delivery.mjs'
 import {active,price,deadline} from './catalog.mjs'
 const $=id=>document.getElementById(id)
 const dialog=document.querySelector('dialog')
@@ -21,13 +23,65 @@ const chat='https://wa.me/59898177739?text='
 let quantity=0, key, controller, processing=false, sandbox=false
 try {quantity=Number(localStorage.getItem(storageKey))} catch {}
 
+const destination=$('destination')
+const money=value=>'$'+value.toLocaleString('es-UY')+' UYU'
+let point=null,map
+const currentZone=()=>destination.value==='pickup'?destinations.find(z=>z.pickup):
+  destination.value==='delivery'?zoneAt(point):null
+for(const zone of destinations){
+  const label=zone.name+' · '+(zone.fee?'$'+zone.fee:'Gratis')+(zone.freeFrom?' · Gratis desde $'+zone.freeFrom.toLocaleString('es-UY'):'')
+  const row=document.createElement('p')
+  row.textContent=label
+  $('zones').append(row)
+  if(!zone.pickup){
+    const item=document.createElement('div')
+    item.style.setProperty('--zone',zone.color)
+    item.textContent=label
+    $('legend').append(item)
+  }
+}
+function updateDelivery(){
+  const zone=currentZone()
+  const delivery=quantity && active()?deliveryQuote(quantity,zone?.name,point):null
+  const shipping=destination.value==='delivery'
+  $('mapPanel').hidden=!shipping
+  $('coverage').textContent=zone?zone.name:point?'Fuera de cobertura. Marcá otra dirección o elegí retiro en Pocitos.':'Marcá la entrega para calcular el envío.'
+  $('pinHint').hidden=$('addressRow').hidden=$('address').disabled=!shipping || !zone
+  $('subtotal').textContent=money(quantity*price)
+  $('fee').textContent=!delivery?'Por definir':delivery.pickup?'Retiro sin costo':delivery.fee?money(delivery.fee):'Gratis'
+  $('total').textContent=delivery?money(delivery.total):'—'
+  $('benefit').hidden=delivery?.remaining==null
+  const extra=Math.ceil((delivery?.remaining||0)/price)
+  const boxes=extra===1?'1 caja':extra+' cajas'
+  $('benefit').textContent=extra?'¡Agregá '+boxes+' más y conseguí envío gratis!':'¡Tu pedido tiene envío gratis!'
+  $('upgrade').hidden=!extra || quantity+extra>12
+  $('upgrade').textContent='Agregar '+boxes+' por '+money(extra*price)
+  $('upgrade').onclick=()=>update(quantity+extra)
+  $('submit').disabled=!delivery
+  const alt=form.querySelector('.plain')
+  if(alt)alt.disabled=!delivery
+}
+destination.onchange=()=>{
+  updateDelivery()
+  if(destination.value!=='delivery')return
+  if(!window.L){$('mapError').hidden=false;return}
+  map??=createMap(value=>{point=value;updateDelivery()})
+  map.invalidateSize()
+}
+$('address').oninput=()=> $('address').setCustomValidity($('address').value.trim().length<5?'Ingresá la calle y el número.':'')
+function summary(data){
+  const {subtotal,fee,total,pickup}=deliveryQuote(data.quantity,data.destination,data.point)
+  const method=pickup?data.destination+' sin costo':'Envío a '+data.destination+' · '+(fee?money(fee):'Gratis')+'\n'+data.address.trim()
+  return 'Docena navideña × '+data.quantity+' · '+money(subtotal)+'\n'+method+'\nTotal '+money(total)
+}
+
 function update(n){
   const available=active()
   document.querySelectorAll('.seasonal').forEach(node=>node.hidden=!available)
   quantity=available && Number.isInteger(n)?Math.min(12,Math.max(0,n)):0
   try {localStorage.setItem(storageKey,String(quantity))} catch {}
   $('count').textContent=$('units').textContent=quantity
-  $('total').textContent='$'+quantity*price+' UYU'
+  updateDelivery()
   $('plus').disabled=quantity>=12
   $('empty').hidden=!!quantity
   form.hidden=!quantity
@@ -64,15 +118,18 @@ api('config').then(config=>{
   form.prepend(notice)
   $('submit').textContent=sandbox?'Probar pago con tarjeta':'Pagar con tarjeta'
   form.append(alternative)
+  updateDelivery()
 }).catch(()=>{})
 function details(){
   const fields=Object.fromEntries(new FormData(form))
-  return {...fields,phone:fields.phone.replaceAll(' ',''),quantity}
+  return {...fields,destination:currentZone()?.name,point:destination.value==='delivery'?point:null,phone:fields.phone.replaceAll(' ',''),quantity}
 }
 function whatsapp(){
   if(!active()||!quantity)return update(0)
-  const {buyer,phone,notes}=details()
-  const text=`Hola Ivy Donas, soy ${buyer} (${phone}). Quiero pedir ${quantity} × docena navideña. Total: $${quantity*price} UYU, sin envío. ${notes}\n¿Me confirmás disponibilidad y cómo pagar?`
+  const data=details()
+  const {buyer,phone,notes}=data
+  const location=data.point?'\nhttps://www.openstreetmap.org/?mlat='+data.point[0]+'&mlon='+data.point[1]:''
+  const text=`Hola Ivy Donas, soy ${buyer} (${phone}). Quiero pedir\n${summary(data)}${location}\n${notes}\n¿Me confirmás disponibilidad y cómo pagar?`
   $('message').textContent='Para solicitar el pedido, enviá el mensaje en WhatsApp. La confirmación queda pendiente.'
   window.open(chat+encodeURIComponent(text),'_blank','noopener')
 }
@@ -95,18 +152,20 @@ $('back').onclick=async()=>{
 form.onsubmit=async event=>{
   event.preventDefault()
   if(!quantity || !active())return update(0)
+  if(!currentZone())return updateDelivery()
   if(!key)return whatsapp()
   $('message').textContent=''
   const data=details()
   form.hidden=true
   $('payment').hidden=false
+  dialog.scrollTop=0
   $('summary').textContent='Preparando el pago…'
   $('back').disabled=true
   try{
     await loadSDK()
     const {id,amount}=await api('order',data)
-    if(!id || amount!==data.quantity*price)throw Error()
-    $('summary').textContent=`Docena navideña × ${data.quantity} · $${amount} UYU`
+    if(!id || amount!==deliveryQuote(data.quantity,data.destination,data.point)?.total)throw Error()
+    $('summary').textContent=summary(data)
     const mp=new window.MercadoPago(key,{locale:'es-UY'})
     controller=await mp.bricks().create('cardPayment','brick',{
       initialization:{amount},
