@@ -7,6 +7,14 @@ if(location.hostname.endsWith(".workers.dev") && location.hostname.includes("ivy
   banner.style.cssText="text-align:center;font-size:14px;padding:6px;background:#ffe4a6"
   document.body.prepend(banner)
 }
+// El formulario de Mercado Pago puede volver a renderizar sus títulos.
+const brick=$('brick')
+new MutationObserver(()=>{
+  for(const heading of brick.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]')){
+    if(/^complet[aá] tu información$/i.test(heading.textContent.trim())) heading.hidden=true
+  }
+}).observe(brick,{childList:true,subtree:true,characterData:true})
+
 const form=$('order')
 const storageKey='ivy-navidad-2026'
 const chat='https://wa.me/59898177739?text='
@@ -52,7 +60,7 @@ api('config').then(config=>{
   sandbox=config.sandbox===true
   const notice=document.createElement('p')
   notice.textContent=sandbox?'Prueba local de Mercado Pago. Usá solo tarjetas y datos de prueba.':
-    'Confirmá disponibilidad y entrega con Ivy antes de pagar. Mercado Pago procesa los datos de la tarjeta.'
+    'Confirmá disponibilidad y entrega con Ivy Donas antes de pagar. Mercado Pago procesa los datos de la tarjeta.'
   form.prepend(notice)
   $('submit').textContent=sandbox?'Probar pago con tarjeta':'Pagar con tarjeta'
   form.append(alternative)
@@ -64,7 +72,7 @@ function details(){
 function whatsapp(){
   if(!active()||!quantity)return update(0)
   const {buyer,phone,notes}=details()
-  const text=`Hola Ivy, soy ${buyer} (${phone}). Quiero pedir ${quantity} × docena navideña. Total: $${quantity*price} UYU, sin envío. ${notes}\n¿Me confirmás disponibilidad y cómo pagar?`
+  const text=`Hola Ivy Donas, soy ${buyer} (${phone}). Quiero pedir ${quantity} × docena navideña. Total: $${quantity*price} UYU, sin envío. ${notes}\n¿Me confirmás disponibilidad y cómo pagar?`
   $('message').textContent='Para solicitar el pedido, enviá el mensaje en WhatsApp. La confirmación queda pendiente.'
   window.open(chat+encodeURIComponent(text),'_blank','noopener')
 }
@@ -118,16 +126,16 @@ form.onsubmit=async event=>{
           const rejected=status==='rejected'
           update(rejected?data.quantity:0)
           const message=status==='approved'?
-            (sandbox?'Pago de prueba aprobado. No se generó un pedido real.':'Pago aprobado. Guardá tu referencia para coordinar la entrega con Ivy.'):
+            (sandbox?'Pago de prueba aprobado. No se generó un pedido real.':'Pago aprobado. Guardá tu referencia para coordinar la entrega con Ivy Donas.'):
             rejected?'Tarjeta rechazada. Podés volver a intentarlo.':
-            (sandbox?'Prueba sin confirmar. Revisá el estado antes de repetirla.':'Pago pendiente de confirmación. No vuelvas a pagar. Consultá a Ivy con tu referencia.')
+            (sandbox?'Prueba sin confirmar. Revisá el estado antes de repetirla.':'Pago pendiente de confirmación. No vuelvas a pagar. Consultá a Ivy Donas con tu referencia.')
           $('message').textContent=message+' Referencia: '+id+' '
           if(providerStatus)$('message').textContent+=' (HTTP '+providerStatus+')'
           if(!rejected)$('empty').hidden=true
           if(!sandbox && !rejected){
             const contact=document.createElement('a')
-            contact.href=chat+encodeURIComponent('Hola Ivy, consulto por mi pedido '+id)
-            contact.textContent='Contactar a Ivy'
+            contact.href=chat+encodeURIComponent('Hola Ivy Donas, consulto por mi pedido '+id)
+            contact.textContent='Contactar a Ivy Donas'
             contact.className='link'
             $('message').append(contact)
           }
