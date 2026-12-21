@@ -4,11 +4,11 @@ La tienda de [ivydonas.com](https://ivydonas.com/) está en public/ y usa el Wor
 
 ## Producción
 
-Los pedidos se coordinan por WhatsApp. El Worker usa la base D1 ivy-orders-produccion y CARD_MODE=live para pagos con tarjeta. WhatsApp no crea filas en D1. Para configurar Workers Builds en el Worker ivy-donas, conectar solo `andresfunes/ivydonas`, rama de producción `main`, raíz del repositorio y sin despliegues de otras ramas. Usar Node 24 (.node-version).
+Los pedidos se coordinan por WhatsApp. El Worker usa la base D1 ivy-orders-produccion y CARD_MODE=live para pagos con tarjeta. WhatsApp no crea filas en D1. Cada push a `main` ejecuta [Publicar Ivy Donas](https://github.com/andresfunes/ivydonas/actions/workflows/production.yml) en GitHub Actions.
 
-- Build command — `npm run check:production` ejecuta las pruebas y simula la publicación. Un error detiene el proceso.
-- Deploy command — `npx wrangler deploy --config wrangler.production.jsonc`. El archivo predeterminado wrangler.jsonc apunta a la tienda de prueba.
-- Revisar el resultado del commit en Workers Builds. Mantener las claves de Mercado Pago en los secretos de ejecución del Worker.
+El flujo instala las dependencias con Node 24 y ejecuta `npm run check:production`. Solo si pasan las pruebas y la simulación de Wrangler se publica `ivy-donas` con `wrangler.production.jsonc`. El archivo predeterminado apunta a la tienda de prueba.
+
+El paso de publicación recibe el secreto de Actions `CLOUDFLARE_API_TOKEN` con Individual Workers Editor solo para `ivy-donas`, sin permisos de rutas. Para rotarlo, crear otro token con el mismo alcance desde Settings → Builds → API token for external CI/CD y actualizar el secreto en GitHub. Las credenciales de Mercado Pago permanecen en el Worker.
 
 ### Publicación manual de respaldo
 

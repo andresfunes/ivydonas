@@ -1,0 +1,32 @@
+name: Publicar Ivy Donas
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivy-donas-production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Probar y validar producción
+        run: npm run check:production
+      - name: Publicar ivy-donas
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 94b4500407c0c989f274115c8669d8df
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: ./node_modules/.bin/wrangler deploy --config wrangler.production.jsonc --name ivy-donas
