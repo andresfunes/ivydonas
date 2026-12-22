@@ -52,3 +52,11 @@ La base ivy-orders-produccion ya tiene la tabla orders y el índice por fecha. E
 2. MP_ACCESS_TOKEN, MP_PUBLIC_KEY, MP_WEBHOOK_SECRET y MP_SELLER_ID ya están en los secretos del Worker ivy-donas. Para rotarlos, usar Conectar-Produccion.command con los cobros apagados. Usar el identificador del vendedor, distinto del identificador de aplicación. No publicar valores en Git, capturas ni chat.
 3. Revisar stock, precio, vencimiento y entrega. Acordar quién consulta pedidos, plazos de conservación y seguimiento de estados pendientes. Preparar solo pedidos approved tras corroborar la operación en Mercado Pago.
 4. Producción usa CARD_MODE=live. Comprobar que la clave pública corresponde a la misma cuenta y que el cobro se ofrece solo en ivydonas.com. Para detener ventas, volver a off y desplegar. Conservar las claves mientras se procesan notificaciones pendientes.
+
+## Panel privado de pedidos
+
+En una base nueva aplicá schema.sql y migrations/0002_admin.sql antes de desplegar. Para producción configurá el secreto ADMIN_CONFIG con email verificado, salt aleatoria, publicKey y privateKey VAPID en base64url y subject HTTPS. Conservá las claves para que sigan funcionando las suscripciones. Email Sending requiere el remitente configurado en wrangler.production.jsonc.
+
+En cada iPhone agregá /pedidos/ a Inicio desde Safari, abrí el ícono e ingresá con un código propio. Los códigos duran 10 minutos y admiten cinco intentos. Las sesiones duran 90 días. Al vencer, ingresá de nuevo y reactivá los avisos. Si perdés un teléfono, cerrá las otras sesiones desde el que conservás. Probá los avisos en ambos.
+
+Solo la transición a pago aprobado genera trabajo de preparación y avisos. WhatsApp sigue por su canal. El panel prioriza pedidos en curso y muestra hasta 100 pedidos. Cada canal se reintenta independientemente cada cinco minutos hasta 12 intentos. Para revisar fallos persistentes consultá SELECT count(*) FROM alerts WHERE attempts>=12. No registres suscripciones ni códigos en logs.

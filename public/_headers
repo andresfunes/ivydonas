@@ -1,2 +1,7 @@
 https://:worker.ivydonas.workers.dev/*
   X-Robots-Tag: noindex, nofollow
+
+/pedidos/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'

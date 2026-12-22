@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#55142b">
+<title>Pedidos · Ivy Donas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="panel.css">
+<script type="module" src="panel.js"></script>
+</head>
+<body>
+<header>Ivy Donas <small>Equipo</small></header>
+<main>
+<h1>Pedidos</h1>
+<p id="notice" role="status"></p>
+<section id="auth" hidden>
+<h2>Acceso privado</h2>
+<p>En cada iPhone, abrí esta página en Safari, tocá Compartir y elegí <strong>Agregar a inicio</strong>. Abrí el ícono nuevo antes de ingresar para recibir avisos.</p>
+<form id="send"><label>Correo del equipo<input id="email" type="email" autocomplete="email" required></label><button>Recibir código</button></form>
+<form id="login" hidden><label>Código de 8 dígitos<input id="code" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{8}"></label><button>Ingresar</button> <button type="button" class="light" id="back">Pedir otro código</button></form>
+</section>
+<div id="panel" hidden>
+<details><summary id="devices">Avisos y acceso</summary>
+<p id="help"></p>
+<button id="subscribe" disabled>Activar avisos</button>
+<button id="test" class="light">Probar avisos y correo</button>
+<hr>
+<button class="light" id="revoke">Cerrar otras sesiones</button>
+<button class="light" id="logout">Salir</button>
+</details>
+<nav><select aria-label="Mostrar pedidos" id="filter"><option>En curso</option><option>Entregados</option></select><button id="refresh">Actualizar</button></nav>
+<p id="updated"></p>
+<div id="orders"></div>
+</div>
+</main>
+</body></html>

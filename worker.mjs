@@ -1,3 +1,4 @@
+import {admin,dispatch} from './admin.mjs'
 import { deliveryQuote } from './public/delivery.mjs'
 import { active, quote } from './public/catalog.mjs'
 
@@ -23,7 +24,7 @@ async function verifyNotification(request,id,secret) {
   return false
 }
 
-async function reconcile(env, receipt) {
+async function reconcile(env, receipt,ctx) {
   const {id,external_reference:ref,total_amount,transactions}=receipt
   const amount=Number(total_amount)
   if(env.MP_SELLER_ID && String(receipt.user_id)!==String(env.MP_SELLER_ID))throw Error('Wrong seller')
@@ -47,6 +48,7 @@ async function reconcile(env, receipt) {
     if(!existing) throw Error('Unmatched payment')
     return existing.status
   }
+  if(status==='approved' && env.ADMIN_CONFIG)ctx?.waitUntil(dispatch(env).catch(()=>console.error('Avisos pendientes')))
   return status
 }
 
@@ -72,13 +74,19 @@ async function recoverOrder(order,headers) {
 }
 
 export default {
- async fetch(request,env) {
+ async scheduled(event,env) {
+  await dispatch(env)
+  await env.DB.prepare('DELETE FROM devices WHERE expires<=unixepoch()').run()
+  await env.DB.prepare('DELETE FROM challenges WHERE issued<=unixepoch()-3600').run()
+ },
+ async fetch(request,env,ctx) {
   const url=new URL(request.url)
   if (url.hostname==='www.ivydonas.com' || (url.hostname==='ivydonas.com' && url.protocol==='http:')) {
     url.hostname='ivydonas.com'
     url.protocol='https:'
     return Response.redirect(url.href,308)
   }
+  if(url.pathname.startsWith('/api/admin/'))return admin(request,env)
   if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
   const local=env.CARD_MODE==='sandbox' && url.hostname==='127.0.0.1'
   const production=url.origin==='https://ivydonas.com'
@@ -115,7 +123,7 @@ export default {
       if(!response.ok) return json({},502)
       const payment=await response.json()
       if(String(payment.id)!==pid) return unavailable()
-      await reconcile(env,payment)
+      await reconcile(env,payment,ctx)
       return json({})
     }
     if(request.headers.get('Origin')!==url.origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return unavailable()
@@ -181,7 +189,7 @@ export default {
       return json({status:'unknown',providerStatus})
     if(!payment)return json({error:'No se pudo verificar el pago.'},502)
     if(payment.external_reference!==id || Number(payment.total_amount)!==order.amount) return unavailable()
-    return json({status:await reconcile(env,payment)})
+    return json({status:await reconcile(env,payment,ctx)})
   } catch {return json({error:'No se pudo verificar la operación.'},503)}
  }
 }
